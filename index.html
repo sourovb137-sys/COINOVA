@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COINOVA | Digital Web3 Platform</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07111f;color:#f5f5f5;font-family:Arial,sans-serif}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #25364b}
+.logo{font-size:25px;font-weight:bold;color:#e9c36a;letter-spacing:2px}
+button{background:#e9c36a;color:#101827;border:0;padding:12px 18px;border-radius:9px;font-weight:bold;cursor:pointer}
+main{max-width:1050px;margin:auto;padding:35px 18px}
+.hero{text-align:center;padding:65px 15px;background:linear-gradient(140deg,#10233b,#17243b);border:1px solid #34445b;border-radius:20px}
+h1{font-size:clamp(32px,7vw,54px);margin:10px 0;color:#e9c36a}
+p{color:#b9c6d6;line-height:1.7}
+.tag{color:#e9c36a;font-size:13px;letter-spacing:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin-top:25px}
+.card{background:#101f32;padding:23px;border:1px solid #293b52;border-radius:14px}
+.card h3{color:#e9c36a;margin-top:0}
+section{margin-top:35px}
+.notice{padding:17px;background:#19283b;border-left:3px solid #e9c36a;border-radius:8px}
+footer{text-align:center;padding:30px;color:#91a2b7;border-top:1px solid #26364b}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">COINOVA</div>
+<button onclick="connectWallet()">Connect Wallet</button>
+</header>
+<main>
+<div class="hero">
+<div class="tag">THE FUTURE OF DIGITAL EARNING</div>
+<h1>WELCOME TO COINOVA</h1>
+<p>A modern Web3 platform concept built for digital tasks, sponsor campaigns and community participation.</p>
+<button onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Explore Platform</button>
+<p id="walletStatus">Wallet not connected</p>
+</div>
+
+<section id="features">
+<h2>Platform Features</h2>
+<div class="grid">
+<div class="card"><h3>Web3 Wallet</h3><p>Wallet connection interface for supported Web3 wallets.</p></div>
+<div class="card"><h3>Daily Tasks</h3><p>Task participation and completion tracking.</p></div>
+<div class="card"><h3>Sponsor Campaign</h3><p>Campaign information and participation.</p></div>
+<div class="card"><h3>3×3 Matrix</h3><p>Community structure visualization.</p></div>
+<div class="card"><h3>Referral System</h3><p>Three-generation referral structure concept.</p></div>
+<div class="card"><h3>Dashboard</h3><p>Future member dashboard and activity history.</p></div>
+</div>
+</section>
+
+<section>
+<h2>Blockchain Network</h2>
+<div class="card">
+<h3>BNB Smart Chain</h3>
+<p>Planned network: BSC · Chain ID 56</p>
+<p>Planned transaction token: USDT BEP20</p>
+<p>Wallet support: TokenPocket and Trust Wallet</p>
+</div>
+</section>
+
+<section class="notice">
+<strong>Development Notice</strong>
+<p>This is an early website prototype. No deposits, payments, referral payouts, salaries or withdrawals are active. Testnet development, legal review and independent security audits are required before any financial launch.</p>
+</section>
+</main>
+<footer>© 2026 COINOVA. All rights reserved.</footer>
+<script>
+async function connectWallet(){
+ const status=document.getElementById('walletStatus');
+ if(!window.ethereum){
+  status.textContent='Open this website in a supported wallet browser.';
+  return;
+ }
+ try{
+  const accounts=await window.ethereum.request({method:'eth_requestAccounts'});
+  status.textContent='Connected: '+accounts[0].slice(0,6)+'...'+accounts[0].slice(-4);
+ }catch(e){
+  status.textContent='Wallet connection cancelled.';
+ }
+}
+</script>
+</body>
+</html>

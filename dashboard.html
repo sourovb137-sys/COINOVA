@@ -137,8 +137,7 @@ a.active{color:#a6ef19}
     Cancel
   </button>
 </div>
- 
-
+</div>
 <script>
 function openProfileEditor() {
   document.getElementById("profileEditor").style.display = "block";
@@ -242,13 +241,16 @@ window.addEventListener("load", function() {
  </div>
 
  <button id="connectBtn" class="copybtn"
- onclick="connectWallet()" style="width:100%">
-<button class="copybtn" onclick="openProfileEditor()" style="width:100%;margin-bottom:10px">
-  ✏️ Edit Profile
+ onclick="connectWallet()" style="width:100%;margin-bottom:10px">
+ Connect Wallet
 </button>
-  Connect Wallet
- </button>
- <p class="status" id="walletStatus">Wallet Not Connected</p>
+
+<button class="copybtn"
+ onclick="openProfileEditor()" style="width:100%;margin-bottom:10px">
+ ✏️ Edit Profile
+</button>
+
+<p class="status" id="walletStatus">Wallet Not Connected</p>
 
  <div class="grid">
   <div class="balance">

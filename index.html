@@ -67,19 +67,66 @@ footer{text-align:center;padding:30px;color:#91a2b7;border-top:1px solid #26364b
 </main>
 <footer>© 2026 COINOVA. All rights reserved.</footer>
 <script>
-async function connectWallet(){
- const status=document.getElementById('walletStatus');
- if(!window.ethereum){
-  status.textContent='Open this website in a supported wallet browser.';
-  return;
- }
- try{
-  const accounts=await window.ethereum.request({method:'eth_requestAccounts'});
-  status.textContent='Connected: '+accounts[0].slice(0,6)+'...'+accounts[0].slice(-4);
- }catch(e){
-  status.textContent='Wallet connection cancelled.';
- }
+
+async function connectWallet() {
+  const status = document.getElementById("walletStatus");
+
+  if (!window.ethereum) {
+    status.textContent =
+      "Please open COINOVA inside TokenPocket or Trust Wallet.";
+    return;
+  }
+
+  try {
+    const accounts = await window.ethereum.request({
+      method: "eth_requestAccounts"
+    });
+
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: "0x61" }]
+      });
+    } catch (switchError) {
+      if (switchError.code === 4902) {
+        await window.ethereum.request({
+          method: "wallet_addEthereumChain",
+          params: [{
+            chainId: "0x61",
+            chainName: "BNB Smart Chain Testnet",
+            nativeCurrency: {
+              name: "tBNB",
+              symbol: "tBNB",
+              decimals: 18
+            },
+            rpcUrls: [
+              "https://data-seed-prebsc-1-s1.bnbchain.org:8545"
+            ],
+            blockExplorerUrls: [
+              "https://testnet.bscscan.com"
+            ]
+          }]
+        });
+      } else {
+        throw switchError;
+      }
+    }
+
+    const address = accounts[0];
+
+    status.textContent =
+      "Connected: " +
+      address.slice(0, 6) +
+      "..." +
+      address.slice(-4) +
+      " | BSC Testnet";
+
+  } catch (error) {
+    status.textContent =
+      "Wallet connection failed. Please try again.";
+  }
 }
+
 </script>
 </body>
 </html>

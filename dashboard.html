@@ -109,6 +109,115 @@ a.active{color:#a6ef19}
 </style>
 </head>
 
+<div id="profileEditor" class="card" style="display:none">
+  <h3 class="section-title">Edit My Profile</h3>
+
+  <div style="text-align:center;margin:15px">
+    <img id="profilePreview"
+      src="https://placehold.co/120x120/17220b/a9ed23?text=C"
+      style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #a9ed23">
+
+    <p>
+      <input type="file" id="profilePhoto"
+        accept="image/*">
+    </p>
+  </div>
+
+  <label>Full Name</label>
+  <input id="editName" type="text"
+    placeholder="Enter your name"
+    style="width:100%;padding:13px;margin:10px 0;background:#151515;color:white;border:1px solid #555;border-radius:8px">
+
+  <button class="copybtn" onclick="saveProfile()" style="width:100%">
+    Save Profile
+  </button>
+
+  <button onclick="closeProfileEditor()"
+    style="width:100%;margin-top:10px;background:#444;color:white">
+    Cancel
+  </button>
+</div>
+
+<script>
+function openProfileEditor() {
+  document.getElementById("profileEditor").style.display = "block";
+  document.getElementById("editName").value =
+    localStorage.getItem("coinovaName") || "COINOVA Member";
+}
+
+function closeProfileEditor() {
+  document.getElementById("profileEditor").style.display = "none";
+}
+
+document.getElementById("profilePhoto").addEventListener("change", function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    alert("Image must be under 2 MB.");
+    this.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function() {
+    document.getElementById("profilePreview").src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+function saveProfile() {
+  const name = document.getElementById("editName").value.trim();
+  const photo = document.getElementById("profilePreview").src;
+
+  if (!name) {
+    alert("Please enter your name.");
+    return;
+  }
+
+  try {
+    localStorage.setItem("coinovaName", name);
+
+    if (document.getElementById("profilePhoto").files.length) {
+      localStorage.setItem("coinovaPhoto", photo);
+    }
+
+    document.getElementById("profileName").textContent = name;
+    document.querySelector(".avatar").style.backgroundImage =
+      `url("${localStorage.getItem("coinovaPhoto") || ""}")`;
+
+    document.querySelector(".avatar").style.backgroundSize = "cover";
+    document.querySelector(".avatar").style.backgroundPosition = "center";
+    document.querySelector(".avatar").textContent = "";
+
+    alert("Profile saved successfully!");
+    closeProfileEditor();
+  } catch (error) {
+    alert("Storage full. Please choose a smaller photo.");
+  }
+}
+
+window.addEventListener("load", function() {
+  const name = localStorage.getItem("coinovaName");
+  const photo = localStorage.getItem("coinovaPhoto");
+
+  if (name) document.getElementById("profileName").textContent = name;
+
+  if (photo) {
+    const avatar = document.querySelector(".avatar");
+    avatar.textContent = "";
+    avatar.style.backgroundImage = `url("${photo}")`;
+    avatar.style.backgroundSize = "cover";
+    avatar.style.backgroundPosition = "center";
+  }
+});
+</script>
+
 <body>
 
 <header>

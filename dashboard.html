@@ -125,14 +125,17 @@ a.active{color:#a6ef19}
   <div class="details">
    <div><b>ID :</b> <span id="memberId">Not Registered</span></div>
    <div><b>Wallet :</b> <span id="shortWallet">Not Connected</span></div>
-   <div><b>Name :</b> COINOVA Member</div>
+   <div><b>Name :</b> <span id="profileName">COINOVA Member</span></div>
    <div><b>Joined on :</b> Demo</div>
   </div>
  </div>
 
  <button id="connectBtn" class="copybtn"
  onclick="connectWallet()" style="width:100%">
- Connect Wallet
+<button class="copybtn" onclick="openProfileEditor()" style="width:100%;margin-bottom:10px">
+  ✏️ Edit Profile
+</button>
+  Connect Wallet
  </button>
  <p class="status" id="walletStatus">Wallet Not Connected</p>
 

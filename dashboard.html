@@ -238,73 +238,184 @@ a.active{color:#a6ef19}
 </div>
 
 <script>
-async function connectWallet(){
- const status=document.getElementById("walletStatus");
- const network=document.getElementById("networkStatus");
 
- if(!window.ethereum){
-  status.textContent="Open in TokenPocket or Trust Wallet DApp Browser.";
-  return;
- }
+let currentAddress = null;
 
- try{
-  const accounts=await window.ethereum.request({
-   method:"eth_requestAccounts"
-  });
+const TESTNET = "0x61";
 
-  try{
-   await window.ethereum.request({
-    method:"wallet_switchEthereumChain",
-    params:[{chainId:"0x61"}]
-   });
-  }catch(e){
-   if(e.code===4902){
-    await window.ethereum.request({
-     method:"wallet_addEthereumChain",
-     params:[{
-      chainId:"0x61",
-      chainName:"BNB Smart Chain Testnet",
-      nativeCurrency:{name:"tBNB",symbol:"tBNB",decimals:18},
-      rpcUrls:["https://data-seed-prebsc-1-s1.bnbchain.org:8545"],
-      blockExplorerUrls:["https://testnet.bscscan.com"]
-     }]
-    });
-   }else{throw e;}
+function shortAddress(address) {
+  return address.slice(0, 6) + "..." + address.slice(-4);
+}
+
+async function connectWallet() {
+  const status = document.getElementById("walletStatus");
+  const network = document.getElementById("networkStatus");
+
+  if (!window.ethereum) {
+    status.textContent =
+      "Open COINOVA in TokenPocket or Trust Wallet DApp Browser.";
+    return;
   }
 
-  const address=accounts[0];
-  document.getElementById("shortWallet").textContent=
-   address.slice(0,6)+"..."+address.slice(-4);
-  document.getElementById("memberId").textContent=
-   address.slice(2,10).toUpperCase();
-  status.textContent="Wallet Connected Successfully";
-  network.textContent="BNB Smart Chain Testnet: Connected";
-  document.getElementById("connectBtn").textContent="Connected";
+  try {
+    status.textContent = "Connecting wallet...";
 
- }catch(e){
-  status.textContent="Connection failed. Please try again.";
- }
+    const accounts = await window.ethereum.request({
+      method: "eth_requestAccounts"
+    });
+
+    if (!accounts.length) throw new Error("No wallet account");
+
+    try {
+      await window.ethereum.request({
+        method: "wallet_switchEthereumChain",
+        params: [{ chainId: TESTNET }]
+      });
+    } catch (error) {
+      if (error.code === 4902) {
+        await window.ethereum.request({
+          method: "wallet_addEthereumChain",
+          params: [{
+            chainId: TESTNET,
+            chainName: "BNB Smart Chain Testnet",
+            nativeCurrency: {
+              name: "tBNB",
+              symbol: "tBNB",
+              decimals: 18
+            },
+            rpcUrls: [
+              "https://data-seed-prebsc-1-s1.bnbchain.org:8545"
+            ],
+            blockExplorerUrls: [
+              "https://testnet.bscscan.com"
+            ]
+          }]
+        });
+      } else {
+        throw error;
+      }
+    }
+
+    await updateWallet(accounts[0]);
+
+  } catch (error) {
+    status.textContent = "Connection failed: " + error.message;
+  }
 }
 
-function copyReferral(){
- const field=document.getElementById("refLink");
- field.select();
- if(navigator.clipboard && window.isSecureContext){
-  navigator.clipboard.writeText(field.value)
-   .then(()=>alert("Demo link copied"))
-   .catch(()=>alert("Please copy the link manually."));
- }else{
-  alert("Please copy the link manually.");
- }
+async function updateWallet(address) {
+  currentAddress = address;
+
+  document.getElementById("shortWallet").textContent =
+    shortAddress(address);
+
+  document.getElementById("memberId").textContent =
+    address.slice(2, 10).toUpperCase();
+
+  document.getElementById("connectBtn").textContent =
+    "Wallet Connected";
+
+  document.getElementById("walletStatus").textContent =
+    "Wallet Connected Successfully";
+
+  await checkNetwork();
 }
 
-function demoAction(action){
- alert(action+" is currently in Demo Mode. No real transaction will occur.");
+async function checkNetwork() {
+  if (!window.ethereum || !currentAddress) return;
+
+  const chainId = await window.ethereum.request({
+    method: "eth_chainId"
+  });
+
+  const network = document.getElementById("networkStatus");
+
+  if (chainId !== TESTNET) {
+    network.textContent = "Wrong Network - Please select BSC Testnet";
+    document.getElementById("bnbBalance").textContent = "0.0000";
+    return;
+  }
+
+  network.textContent = "BNB Smart Chain Testnet: Connected";
+
+  await loadBNBBalance();
 }
 
-function showDemo(name){
- alert(name+" section is coming soon. Demo Mode.");
+async function loadBNBBalance() {
+  if (!currentAddress) return;
+
+  try {
+    const balance = await window.ethereum.request({
+      method: "eth_getBalance",
+      params: [currentAddress, "latest"]
+    });
+
+    const value = Number(BigInt(balance)) / 1e18;
+
+    document.getElementById("bnbBalance").textContent =
+      value.toFixed(4);
+
+  } catch (error) {
+    document.getElementById("bnbBalance").textContent = "Error";
+  }
 }
+
+function disconnectWallet() {
+  currentAddress = null;
+
+  document.getElementById("shortWallet").textContent =
+    "Not Connected";
+
+  document.getElementById("memberId").textContent =
+    "Not Registered";
+
+  document.getElementById("bnbBalance").textContent = "0.0000";
+
+  document.getElementById("connectBtn").textContent =
+    "Connect Wallet";
+
+  document.getElementById("walletStatus").textContent =
+    "Wallet Disconnected";
+
+  document.getElementById("networkStatus").textContent =
+    "BSC Testnet: Not Connected";
+}
+
+if (window.ethereum) {
+  window.ethereum.on("accountsChanged", (accounts) => {
+    if (accounts.length) {
+      updateWallet(accounts[0]);
+    } else {
+      disconnectWallet();
+    }
+  });
+
+  window.ethereum.on("chainChanged", () => {
+    checkNetwork();
+  });
+}
+
+function copyReferral() {
+  const field = document.getElementById("refLink");
+  field.select();
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(field.value)
+      .then(() => alert("Demo link copied"))
+      .catch(() => alert("Please copy manually."));
+  } else {
+    alert("Please copy the link manually.");
+  }
+}
+
+function demoAction(action) {
+  alert(action + " is currently in Demo Mode. No real transaction will occur.");
+}
+
+function showDemo(name) {
+  alert(name + " section is coming soon. Demo Mode.");
+}
+
 </script>
 
 </body>
